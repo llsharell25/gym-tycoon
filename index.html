@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>헬스장 관장</title>
+
+<style>
+* {
+ box-sizing:border-box;
+ touch-action:manipulation;
+}
+
+body {
+ margin:0;
+ background:#e9edf4;
+ font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+ color:#263247;
+}
+
+.app {
+ max-width:480px;
+ margin:auto;
+ min-height:100vh;
+ background:#f5f6fa;
+ padding-bottom:85px;
+}
+
+.header {
+ background:linear-gradient(135deg,#253d63,#496da4);
+ color:white;
+ padding:22px 18px;
+ border-radius:0 0 22px 22px;
+}
+
+.header h1 {
+ margin:0;
+ font-size:21px;
+}
+
+.money {
+ margin-top:20px;
+ font-size:13px;
+ color:#d5e1f4;
+}
+
+.money strong {
+ display:block;
+ font-size:30px;
+ color:#ffe48b;
+ margin:6px 0;
+}
+
+.income {
+ font-size:12px;
+}
+
+.content {
+ padding:14px;
+}
+
+.stats {
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:8px;
+ margin-bottom:14px;
+}
+
+.stat {
+ background:white;
+ border-radius:13px;
+ padding:12px 5px;
+ text-align:center;
+ box-shadow:0 3px 10px #00000008;
+}
+
+.stat span {
+ font-size:22px;
+}
+
+.stat small {
+ display:block;
+ color:#8993a5;
+ font-size:11px;
+ margin-top:5px;
+}
+
+.stat b {
+ display:block;
+ margin-top:5px;
+}
+
+.gym {
+ background:white;
+ border-radius:18px;
+ overflow:hidden;
+ box-shadow:0 4px 14px #00000010;
+}
+
+.gym-title {
+ padding:15px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.gym-title b {
+ font-size:15px;
+}
+
+.open {
+ background:#dcf8e8;
+ color:#23965a;
+ padding:6px 10px;
+ border-radius:15px;
+ font-size:11px;
+}
+
+#game {
+ display:block;
+ width:100%;
+ height:auto;
+ background:#dce8e9;
+}
+
+.gym-tip {
+ text-align:center;
+ padding:12px;
+ font-size:12px;
+ color:#8b95a5;
+}
+
+.panel {
+ background:white;
+ border-radius:17px;
+ padding:16px;
+ margin-top:14px;
+ box-shadow:0 3px 12px #00000008;
+}
+
+.panel h3 {
+ margin:0 0 13px;
+ font-size:16px;
+}
+
+.item {
+ display:flex;
+ align-items:center;
+ gap:10px;
+ padding:13px 0;
+ border-bottom:1px solid #edf0f4;
+}
+
+.item:last-child {
+ border:0;
+}
+
+.icon {
+ width:43px;
+ height:43px;
+ background:#edf2fa;
+ border-radius:12px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:22px;
+ flex-shrink:0;
+}
+
+.info {
+ flex:1;
+}
+
+.info b {
+ font-size:13px;
+}
+
+.info small {
+ display:block;
+ color:#8d96a6;
+ font-size:11px;
+ margin-top:5px;
+}
+
+.buy {
+ background:#4169a5;
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:11px;
+ font-weight:bold;
+ font-size:11px;
+ min-width:78px;
+}
+
+.buy:disabled {
+ background:#d6dbe4;
+ color:#9299a5;
+}
+
+.action {
+ width:100%;
+ background:#4169a5;
+ color:white;
+ border:0;
+ border-radius:12px;
+ padding:15px;
+ font-weight:bold;
+ font-size:15px;
+ margin-top:10px;
+}
+
+.tabs {
+ position:fixed;
+ bottom:0;
+ left:50%;
+ transform:translateX(-50%);
+ width:100%;
+ max-width:480px;
+ height:70px;
+ background:white;
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ box-shadow:0 -3px 15px #00000012;
+ z-index:10;
+}
+
+.tabs button {
+ border:0;
+ background:white;
+ color:#9299a8;
+ font-size:11px;
+ font-weight:bold;
+}
+
+.tabs button span {
+ display:block;
+ font-size:22px;
+ margin-bottom:4px;
+}
+
+.tabs button.active {
+ color:#4169a5;
+}
+
+.toast {
+ position:fixed;
+ top:20px;
+ left:50%;
+ transform:translateX(-50%);
+ background:#253d63;
+ color:white;
+ padding:12px 18px;
+ border-radius:20px;
+ font-size:13px;
+ opacity:0;
+ pointer-events:none;
+ transition:.2s;
+ z-index:20;
+}
+
+.toast.show {
+ opacity:1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header class="header">
+<h1>🏋️ 헬스장 관장</h1>
+
+<div class="money">
+내 보유 자금
+<strong id="money">100,000원</strong>
+<div class="income" id="income">💰 초당 수익 90원</div>
+</div>
+</header>
+
+<main class="content">
+
+<div class="stats">
+ <div class="stat">
+  <span>👥</span>
+  <small>회원</small>
+  <b id="members">3명</b>
+ </div>
+
+ <div class="stat">
+  <span>👨‍🏫</span>
+  <small>트레이너</small>
+  <b id="trainers">0명</b>
+ </div>
+
+ <div class="stat">
+  <span>🏋️</span>
+  <small>운동기구</small>
+  <b id="machines">3개</b>
+ </div>
+</div>
+
+<div class="gym">
+
+<div class="gym-title">
+<b>🏢 나의 첫 번째 헬스장</b>
+<span class="open">● 영업 중</span>
+</div>
+
+<canvas id="game" width="360" height="270"></canvas>
+
+<div class="gym-tip">
+회원들이 직접 운동하고 있어요!
+</div>
+
+</div>
+
+<section id="homePanel" class="panel">
+<h3>📊 오늘의 운영 현황</h3>
+<div id="homeInfo"></div>
+<button class="action" onclick="recruit()">
+👥 신규 회원 모집하기
+</button>
+</section>
+
+<section id="memberPanel" class="panel" style="display:none">
+<h3>👥 회원 관리</h3>
+<div id="memberInfo"></div>
+<button class="action" onclick="recruit()">
+신규 회원 모집하기
+</button>
+</section>
+
+<section id="staffPanel" class="panel" style="display:none">
+<h3>👨‍🏫
